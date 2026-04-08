@@ -1,0 +1,9 @@
+venv/
+chroma.sqlite3
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.sqlite3
+.DS_Store
+3716e5e3-f9bc-4195-aa27-9b7431553b3b/
