@@ -8,8 +8,10 @@ from langchain_community.embeddings import HuggingFaceEmbeddings
 from langchain_chroma import Chroma
 from langchain_groq import ChatGroq
 
-# Set your GROQ API Key
-GROQ_API_KEY = "REMOVED"
+# Set your GROQ API Key from environment variable
+GROQ_API_KEY = os.environ.get("GROQ_API_KEY")
+if not GROQ_API_KEY:
+    raise ValueError("GROQ_API_KEY environment variable is not set. Please set it before running the app.")
 
 # Initialize global variable for vector database
 vectordb = None

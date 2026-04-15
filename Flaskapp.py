@@ -11,7 +11,9 @@ from langchain_groq import ChatGroq
 app = Flask(__name__)
 
 # Set your GROQ API Key from environment variable
-GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "REMOVED")
+GROQ_API_KEY = os.environ.get("GROQ_API_KEY")
+if not GROQ_API_KEY:
+    raise ValueError("GROQ_API_KEY environment variable is not set. Please set it before running the app.")
 vectordb = None  # Global variable for vector database
 
 
