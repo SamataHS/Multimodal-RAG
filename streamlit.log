@@ -1,0 +1,8 @@
+2026-04-13 19:14:14.786 "general.email" is not a valid config option. If you previously had this config option set, it may have been removed.
+
+  You can now view your Streamlit app in your browser.
+
+  Local URL: http://localhost:8513
+  Network URL: http://10.161.37.156:8513
+  External URL: http://152.57.21.53:8513
+

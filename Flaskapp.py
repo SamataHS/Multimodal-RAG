@@ -2,17 +2,16 @@ from flask import Flask, request, jsonify, render_template
 import os
 import tempfile
 import pdfplumber
-from langchain.schema import Document
-from langchain.text_splitter import CharacterTextSplitter
+from langchain_core.documents import Document
+from langchain_text_splitters import CharacterTextSplitter
 from langchain_community.embeddings import HuggingFaceEmbeddings
 from langchain_chroma import Chroma
 from langchain_groq import ChatGroq
-from langchain.chains import RetrievalQA
 
 app = Flask(__name__)
 
 # Set your GROQ API Key from environment variable
-GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "")
+GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "REMOVED")
 vectordb = None  # Global variable for vector database
 
 
@@ -94,26 +93,35 @@ def query_pdf():
         return jsonify({'error': 'No query provided'}), 400
 
     try:
-        # Setup retriever and QA chain
+        # Setup retriever
         retriever = vectordb.as_retriever()
 
         # Initialize the ChatGroq model with the GROQ API key
         llm = ChatGroq(model='llama-3.3-70b-versatile', temperature=0, groq_api_key=GROQ_API_KEY)
 
-        # Create a QA chain for retrieval
-        qa_chain = RetrievalQA.from_chain_type(
-            llm=llm,
-            chain_type="stuff",
-            retriever=retriever,
-            return_source_documents=True
-        )
+        # Retrieve relevant documents
+        docs = retriever.invoke(user_query)
 
-        # Query the chain
-        response = qa_chain.invoke({"query": user_query})
+        # Format context from retrieved documents
+        context = "\n\n".join([doc.page_content for doc in docs]) if docs else "No relevant information found."
+
+        # Create prompt
+        prompt_text = f"""You are a helpful assistant. Answer the following question based on the provided context.
+
+Context:
+{context}
+
+Question: {user_query}
+
+Answer:"""
+
+        # Get answer from LLM
+        response = llm.invoke(prompt_text)
+        answer = response.content if hasattr(response, 'content') else str(response)
 
         return jsonify({
-            'result': response['result'],
-            'source': response['source_documents'][0].metadata.get('source', 'Unknown Source')
+            'result': answer,
+            'source': docs[0].metadata.get('source', 'Unknown Source') if docs else 'Unknown Source'
         })
 
     except Exception as e:
